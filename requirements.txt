@@ -1,0 +1,21 @@
+# Python 3.13. Versions match the environment the model was trained/tested with.
+
+# API
+fastapi==0.165.1
+uvicorn==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.4
+
+# AI model
+tensorflow==2.21.0
+keras==3.15.1
+numpy==2.5.5
+pillow==13.0.0
+
+# Dashboard
+streamlit==1.68.0
+pandas==3.1.1
+requests==2.34.2
+
+# Tests
+pytest

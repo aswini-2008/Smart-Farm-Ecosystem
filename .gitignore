@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environments (each person makes their own)
+.venv*/
+venv/
+
+# Local data (created at runtime)
+farm.db
+temp/
+
+# Datasets are too large for GitHub (download them separately, see README)
+ai_models/datasets/
+
+# Only the production model is committed; training checkpoints stay local
+ai_models/saved_models/best_model.keras
+ai_models/saved_models/best_finetuned_model.keras
+
+# Secrets / local settings
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
