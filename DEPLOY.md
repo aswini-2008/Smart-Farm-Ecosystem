@@ -26,7 +26,8 @@ GitHub repo (code + model)  ──clone at build──▶  Hugging Face Space (l
 Copy two files from this repo's `deploy/huggingface/` folder into the **root of
 the Space repo**:
 
-- `Dockerfile` — edit the line `ARG REPO_URL=...` to point at your GitHub repo.
+- `Dockerfile` — already points at your repo
+  (`cometstriker05-blip/Smart-Farm-Ecosystem`); no edit needed.
 - `README.md` — the Space description and settings.
 
 Also copy `deploy/huggingface/start.sh` — or leave it; the Dockerfile clones it

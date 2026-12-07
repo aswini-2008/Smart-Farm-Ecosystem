@@ -18,8 +18,9 @@ ENV HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH
 WORKDIR /home/user/app
 
-# Your GitHub repo (code + model). Set REPO_URL when you build the Space.
-ARG REPO_URL=https://github.com/OWNER/REPO
+# Your GitHub repo (code + model). Already set to your repo; override at build
+# only if you rename or move it.
+ARG REPO_URL=https://github.com/cometstriker05-blip/Smart-Farm-Ecosystem
 ARG REPO_REF=main
 RUN git clone --depth 1 --branch "$REPO_REF" "$REPO_URL" .
 
