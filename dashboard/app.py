@@ -1,16 +1,17 @@
 
-import os
 import time
 import pandas as pd
-import requests
 import streamlit as st
+
+import farm_core
 
 # ==========================================
 # CONFIGURATION
 # ==========================================
 
-# Backend address. Set SMART_FARM_API_URL to use a hosted backend.
-API = os.environ.get("SMART_FARM_API_URL", "http://127.0.0.1:8000").rstrip("/")
+# Backend access (HTTP to a running FastAPI server, or the same logic
+# in-process) is handled by farm_core. Set SMART_FARM_API_URL to point at a
+# hosted backend, or SMART_FARM_INPROCESS=1 to force single-process mode.
 
 st.set_page_config(
     page_title="Smart Farm Ecosystem",
@@ -184,15 +185,7 @@ div[data-testid="stAlert"] svg {
 
 def get_api_data(endpoint, params=None):
 
-    response = requests.get(
-        f"{API}/{endpoint}",
-        params=params,
-        timeout=15
-    )
-
-    response.raise_for_status()
-
-    return response.json()
+    return farm_core.get_json(endpoint, params)
 
 
 # ==========================================
@@ -227,7 +220,7 @@ with st.sidebar:
 
         crops = get_api_data("crops")
 
-    except requests.exceptions.RequestException as e:
+    except farm_core.BackendError as e:
 
         st.error("Backend connection failed.")
         st.caption(str(e))
@@ -266,7 +259,7 @@ if st.sidebar.button("🔄 Take New Reading") or auto:
             params={"crop": crop, "lang": lang}
         )
 
-    except requests.exceptions.RequestException as e:
+    except farm_core.BackendError as e:
 
         st.error(f"Could not get new reading: {e}")
 
@@ -278,7 +271,7 @@ try:
         params={"crop": crop, "lang": lang}
     )
 
-except requests.exceptions.RequestException as e:
+except farm_core.BackendError as e:
 
     st.error(f"Unable to retrieve sensor readings: {e}")
     st.stop()
@@ -553,7 +546,7 @@ elif page == "🌦️ Environmental Risk Monitoring":
                     "confirmed field warnings."
                 )
 
-            except requests.exceptions.RequestException as e:
+            except farm_core.BackendError as e:
 
                 st.error(
                     f"Could not analyse environmental risks: {e}"
@@ -741,7 +734,7 @@ elif page == "💡 Farmer Recommendations":
                     "Verify field conditions before taking farming actions."
                 )
 
-            except requests.exceptions.RequestException as e:
+            except farm_core.BackendError as e:
 
                 st.error(
                     f"Could not generate recommendations: {e}"
@@ -791,23 +784,13 @@ elif page == "🌿 AI Disease Detection":
 
                 try:
 
-                    files = {
-                        "file": (
-                            uploaded_file.name,
-                            uploaded_file.getvalue(),
-                            uploaded_file.type
-                        )
-                    }
-
-                    response = requests.post(
-                        f"{API}/diagnose",
-                        files=files,
-                        timeout=120
+                    result = farm_core.diagnose(
+                        uploaded_file.name,
+                        uploaded_file.getvalue(),
+                        uploaded_file.type
                     )
 
-                    if response.status_code == 200:
-
-                        result = response.json()
+                    if result:
 
                         st.success(
                             "Crop analysis completed!"
@@ -922,10 +905,10 @@ elif page == "🌿 AI Disease Detection":
                     else:
 
                         st.error(
-                            f"Prediction failed: {response.text}"
+                            "Prediction failed."
                         )
 
-                except requests.exceptions.RequestException as e:
+                except farm_core.BackendError as e:
 
                     st.error(
                         f"Backend connection error: {e}"
@@ -1018,7 +1001,7 @@ elif page == "📋 Diagnosis History":
                 "No diagnosis records found yet."
             )
 
-    except requests.exceptions.RequestException as e:
+    except farm_core.BackendError as e:
 
         st.error(
             f"Could not load diagnosis history: {e}"
@@ -1109,7 +1092,7 @@ elif page == "📊 Sensor Analytics":
                 "No sensor history available."
             )
 
-    except requests.exceptions.RequestException as e:
+    except farm_core.BackendError as e:
 
         st.error(
             f"Could not load sensor history: {e}"
