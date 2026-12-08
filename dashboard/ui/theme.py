@@ -80,6 +80,8 @@ h1, h2, h3, .sf-display { font-stretch: 114%; letter-spacing: -.015em; }
 .sf-brand-name { font-stretch: 120%; font-weight: 750; font-size: 1.32rem; color: #F3F8F4; line-height: 1.02; letter-spacing: -.01em; }
 .sf-brand-sub { font-size: .68rem; font-weight: 600; letter-spacing: .17em; text-transform: uppercase; color: #8FB49D; margin-top: .3rem; }
 .sf-nav-label { font-size: .68rem; font-weight: 650; letter-spacing: .17em; text-transform: uppercase; color: #7FA58D; padding: .9rem .7rem .15rem; }
+/* Streamlit pulls page links up/down with negative margins; undo it so neighbours never overlap. */
+[data-testid="stSidebar"] [data-testid="stElementContainer"]:has(> [data-testid="stPageLink"]) { margin: 0 !important; }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a {
   border-radius: 12px; padding: .5rem .75rem; margin: 0; gap: .65rem;
   transition: background .18s var(--sf-ease), color .18s var(--sf-ease);
