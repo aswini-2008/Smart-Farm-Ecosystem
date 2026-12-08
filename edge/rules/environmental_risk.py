@@ -1,3 +1,9 @@
+# Risk thresholds as (moderate, high). The dashboard draws these on its meters.
+HEAT_THRESHOLDS = (35, 40)        # deg C; risk rises at or above
+DROUGHT_THRESHOLDS = (25, 15)     # % soil moisture; risk rises at or BELOW
+HUMIDITY_THRESHOLDS = (80, 90)    # % relative humidity; risk rises at or above
+RAINFALL_THRESHOLDS = (30, 50)    # mm forecast; risk rises at or above
+
 
 def assess_environmental_risks(reading):
     """
@@ -8,14 +14,14 @@ def assess_environmental_risks(reading):
     risks = []
 
     # 1. Heat Risk
-    if reading.temperature >= 40:
+    if reading.temperature >= HEAT_THRESHOLDS[1]:
         risks.append({
             "risk": "Heat Risk",
             "level": "High",
             "value": reading.temperature,
             "message": "Very high temperature detected. Crops may experience heat stress."
         })
-    elif reading.temperature >= 35:
+    elif reading.temperature >= HEAT_THRESHOLDS[0]:
         risks.append({
             "risk": "Heat Risk",
             "level": "Moderate",
@@ -31,14 +37,14 @@ def assess_environmental_risks(reading):
         })
 
     # 2. Drought Risk
-    if reading.soil_moisture <= 15:
+    if reading.soil_moisture <= DROUGHT_THRESHOLDS[1]:
         risks.append({
             "risk": "Drought Risk",
             "level": "High",
             "value": reading.soil_moisture,
             "message": "Soil moisture is very low. Crops may experience water stress."
         })
-    elif reading.soil_moisture <= 25:
+    elif reading.soil_moisture <= DROUGHT_THRESHOLDS[0]:
         risks.append({
             "risk": "Drought Risk",
             "level": "Moderate",
@@ -54,14 +60,14 @@ def assess_environmental_risks(reading):
         })
 
     # 3. High Humidity Risk
-    if reading.humidity >= 90:
+    if reading.humidity >= HUMIDITY_THRESHOLDS[1]:
         risks.append({
             "risk": "Humidity Risk",
             "level": "High",
             "value": reading.humidity,
             "message": "Very high humidity may increase the risk of fungal diseases."
         })
-    elif reading.humidity >= 80:
+    elif reading.humidity >= HUMIDITY_THRESHOLDS[0]:
         risks.append({
             "risk": "Humidity Risk",
             "level": "Moderate",
@@ -77,14 +83,14 @@ def assess_environmental_risks(reading):
         })
 
     # 4. Heavy Rainfall Risk
-    if reading.rain_forecast_mm >= 50:
+    if reading.rain_forecast_mm >= RAINFALL_THRESHOLDS[1]:
         risks.append({
             "risk": "Heavy Rainfall Risk",
             "level": "High",
             "value": reading.rain_forecast_mm,
             "message": "Heavy rainfall is forecast. Check field drainage and flood risk."
         })
-    elif reading.rain_forecast_mm >= 30:
+    elif reading.rain_forecast_mm >= RAINFALL_THRESHOLDS[0]:
         risks.append({
             "risk": "Heavy Rainfall Risk",
             "level": "Moderate",

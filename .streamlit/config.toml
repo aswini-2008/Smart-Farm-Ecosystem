@@ -1,0 +1,67 @@
+# SmartFarm theme - "field station" design system.
+# Palette: paddy green (sidebar/hero), leaf green (actions), turmeric
+# (needs attention), chili (critical), canal teal (sensor data), on a cool
+# dew-tinted page. Type: Anek - an Indian superfamily whose Latin, Tamil and
+# Devanagari cuts are designed together, so translated advisories match.
+
+[server]
+# Serves dashboard/static/ (logo, optional hero video) at /app/static/...
+enableStaticServing = true
+
+[client]
+# Hide developer-only menu items for visitors.
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2B7A4B"
+backgroundColor = "#F2F6EF"
+secondaryBackgroundColor = "#E7EEE2"
+textColor = "#102A1E"
+linkColor = "#1F6B43"
+borderColor = "#D9E3D3"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+buttonRadius = "full"
+baseFontSize = 16
+# Font stack (names only). The families are loaded by the app's stylesheet
+# (dashboard/ui/theme.py) because Streamlit allows one family per font URL and
+# Anek needs three scripts: Latin, Tamil and Devanagari.
+font = "Anek Latin, Anek Tamil, Anek Devanagari, sans-serif"
+headingFont = "Anek Latin, Anek Tamil, Anek Devanagari, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400%3B500&display=swap"
+headingFontWeights = [750, 700, 650, 650, 600, 600]
+headingFontSizes = ["2.5rem", "1.85rem", "1.35rem", "1.125rem", "1rem", "0.875rem"]
+metricValueFontWeight = 650
+dataframeHeaderBackgroundColor = "#EEF3EA"
+dataframeHeaderTextColor = "#4F6357"
+dataframeBorderColor = "#E1E8DC"
+# Semantic colors used by badges, alerts and callouts.
+greenColor = "#2B7A4B"
+greenBackgroundColor = "#E2F1E4"
+greenTextColor = "#1E5E35"
+yellowColor = "#E0A00A"
+yellowBackgroundColor = "#FBF0D2"
+yellowTextColor = "#6B4700"
+orangeColor = "#D9731F"
+orangeBackgroundColor = "#FCE9D8"
+orangeTextColor = "#7A3B0B"
+redColor = "#C4382B"
+redBackgroundColor = "#FBE3DF"
+redTextColor = "#8E2219"
+blueColor = "#1B7A72"
+blueBackgroundColor = "#DDF0EE"
+blueTextColor = "#11534D"
+grayColor = "#647A6D"
+grayBackgroundColor = "#EDF1EA"
+grayTextColor = "#4F6357"
+
+[theme.sidebar]
+backgroundColor = "#0C3324"
+secondaryBackgroundColor = "#174631"
+textColor = "#EAF3EC"
+primaryColor = "#E0A00A"
+borderColor = "#24573F"
+linkColor = "#EAF3EC"
+showWidgetBorder = false
+headingFontWeights = [700, 650, 600, 600, 600, 600]

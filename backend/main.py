@@ -173,6 +173,7 @@ async def diagnose(file: UploadFile = File(...)):
             "health_status": result["health_status"],
             "confidence": result["confidence"],
             "low_confidence": result["low_confidence"],
+            "top_predictions": result.get("top_predictions", []),
             "recommendation": result["recommendation"],
             "message": "Diagnosis saved successfully",
             "disclaimer": "AI prediction is an initial indication, not a confirmed field diagnosis."

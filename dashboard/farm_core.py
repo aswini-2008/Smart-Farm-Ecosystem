@@ -27,6 +27,7 @@ like Streamlit Community Cloud just works with no configuration.
 
 import os
 import sys
+import threading
 import uuid
 
 # Make the project packages (edge, backend, ai_models) importable no matter
@@ -213,6 +214,7 @@ def _inprocess_diagnose(filename, data):
             "health_status": result["health_status"],
             "confidence": result["confidence"],
             "low_confidence": result["low_confidence"],
+            "top_predictions": result.get("top_predictions", []),
             "recommendation": result["recommendation"],
             "message": "Diagnosis saved successfully",
             "disclaimer": (
@@ -223,6 +225,98 @@ def _inprocess_diagnose(filename, data):
     finally:
         if os.path.exists(image_path):
             os.remove(image_path)
+
+
+# --------------------------------------------------------------------------
+# MODEL WARM-UP (in-process mode only)
+# --------------------------------------------------------------------------
+
+_WARMUP = {"thread": None, "error": None}
+
+
+def model_state():
+    """'remote' (HTTP backend owns the model), 'ready', 'loading', 'error' or 'cold'."""
+    if _use_http():
+        return "remote"
+    module = sys.modules.get("ai_models.prediction")
+    if module is not None and "predict_disease" in vars(module):
+        return "ready"
+    thread = _WARMUP["thread"]
+    if thread is not None and thread.is_alive():
+        return "loading"
+    if _WARMUP["error"]:
+        return "error"
+    return "cold"
+
+
+def warm_up_model():
+    """Load the TensorFlow model in the background so the first scan is fast."""
+    if model_state() in ("remote", "ready", "loading"):
+        return
+
+    def _load():
+        try:
+            import ai_models.prediction  # noqa: F401  (loads the model)
+            _WARMUP["error"] = None
+        except Exception as exc:  # surfaced through model_state()
+            _WARMUP["error"] = str(exc)
+
+    thread = threading.Thread(target=_load, name="smartfarm-model-warmup", daemon=True)
+    _WARMUP["thread"] = thread
+    thread.start()
+
+
+# --------------------------------------------------------------------------
+# RULES (pure functions from the project's edge package)
+# --------------------------------------------------------------------------
+
+def rules():
+    """Crop profiles and rule thresholds, so the UI draws the real limits."""
+    from edge.rules import engine
+    from edge.rules import environmental_risk as risk
+
+    return {
+        "crops": engine.CROPS,
+        "rain_delay_mm": engine.RAIN_DELAY_MM,
+        "flood_rain_mm": engine.FLOOD_RAIN_MM,
+        "disease_humidity": engine.DISEASE_HUMIDITY,
+        "disease_temp_range": engine.DISEASE_TEMP_RANGE,
+        "risk": {
+            "Heat Risk": risk.HEAT_THRESHOLDS,
+            "Drought Risk": risk.DROUGHT_THRESHOLDS,
+            "Humidity Risk": risk.HUMIDITY_THRESHOLDS,
+            "Heavy Rainfall Risk": risk.RAINFALL_THRESHOLDS,
+        },
+    }
+
+
+def evaluate_zones(reading, lang="en"):
+    """Run every crop's rules against one reading (for the farm map)."""
+    from edge.sensors.simulator import Reading
+    from edge.rules.engine import evaluate, CROPS
+    from edge.advisory.messages import to_text
+
+    sample = Reading(
+        soil_moisture=reading["soil_moisture"],
+        temperature=reading["temperature"],
+        humidity=reading["humidity"],
+        rain_forecast_mm=reading["rain_forecast_mm"],
+    )
+    zones = {}
+    for crop in CROPS:
+        codes = evaluate(sample, crop)
+        zones[crop] = {
+            "alerts": codes,
+            "messages": [to_text(c, lang) for c in codes] or [to_text("OK", lang)],
+        }
+    return zones
+
+
+def crop_health(label):
+    """Health category for a saved model label, without loading TensorFlow."""
+    from ai_models.health import get_crop_health
+
+    return get_crop_health(label)
 
 
 # --------------------------------------------------------------------------

@@ -29,57 +29,9 @@ with open(CLASS_PATH, "r") as file:
 print("Smart Farm AI model loaded successfully!")
 
 
-def get_crop_health(label):
-
-    # Extract crop name
-    crop, condition = label.split("___", 1)
-
-    normalized = condition.lower()
-
-    # Healthy crop
-    if "healthy" in normalized:
-        category = "Healthy"
-        status = "Healthy"
-        recommendation = (
-            "Your crop appears healthy. Continue regular monitoring "
-            "and maintain proper irrigation and crop care."
-        )
-
-    # Nutrient deficiency
-    elif "nutrition_deficiency" in normalized:
-        category = "Nutrient Deficiency"
-        status = "Needs Attention"
-        recommendation = (
-            "Possible nutrient deficiency detected. Check soil health "
-            "and conduct a soil test before applying suitable fertilizer."
-        )
-
-    # Pest infestation
-    elif "spider_mites" in normalized:
-        category = "Pest Infestation"
-        status = "Needs Attention"
-        recommendation = (
-            "Possible spider mite infestation detected. Inspect the "
-            "underside of leaves and seek locally approved pest-control guidance."
-        )
-
-    # Other disease classes
-    else:
-        category = "Disease"
-        status = "Unhealthy"
-        recommendation = (
-            "Possible crop disease detected. Remove severely affected "
-            "plant material where appropriate, avoid wetting leaves during "
-            "irrigation, and seek crop-specific disease management advice."
-        )
-
-    return {
-        "crop": crop,
-        "condition": condition,
-        "category": category,
-        "health_status": status,
-        "recommendation": recommendation
-    }
+# Crop health categories live in a TensorFlow-free module so the dashboard
+# can reuse them; re-exported here so existing imports keep working.
+from ai_models.health import get_crop_health  # noqa: E402,F401
 
 
 def predict_disease(image_path):
@@ -106,6 +58,16 @@ def predict_disease(image_path):
 
     confidence = float(predictions[0][predicted_index]) * 100
 
+    # The three most likely conditions, for transparency in the UI.
+    top_indices = np.argsort(predictions[0])[::-1][:3]
+    top_predictions = [
+        {
+            "label": class_names[int(i)],
+            "confidence": round(float(predictions[0][int(i)]) * 100, 2),
+        }
+        for i in top_indices
+    ]
+
     # Get crop health information
     health_info = get_crop_health(predicted_class)
 
@@ -113,5 +75,6 @@ def predict_disease(image_path):
         "label": predicted_class,
         "confidence": round(confidence, 2),
         "low_confidence": confidence < LOW_CONFIDENCE_THRESHOLD,
+        "top_predictions": top_predictions,
         **health_info
     }
